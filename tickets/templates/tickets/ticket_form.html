@@ -1,0 +1,37 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}Create ticket · Mini Helpdesk{% endblock %}
+
+{% block content %}
+<section class="page-heading form-heading">
+    <div>
+        <p class="eyebrow">Intake desk / New record</p>
+        <h1>Create a support ticket</h1>
+        <p class="lede">Capture the customer’s issue clearly. Priority is calculated when the ticket enters the queue.</p>
+    </div>
+</section>
+
+<div class="form-layout">
+    <form class="ticket-form ticket-edge" method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div class="field-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">Create ticket</button>
+            <a class="button button-quiet" href="{% url 'tickets:list' %}">Cancel</a>
+        </div>
+    </form>
+    <aside class="intake-note">
+        <p class="eyebrow">Intake note</p>
+        <h2>Write for the next person.</h2>
+        <p>Use a specific title, describe what the customer sees, and add short comma-separated tags such as <code>outage</code>, <code>billing</code>, or <code>vip</code>.</p>
+    </aside>
+</div>
+{% endblock %}

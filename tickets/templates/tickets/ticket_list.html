@@ -1,0 +1,52 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}All tickets · Mini Helpdesk{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Ticket ledger / {{ ticket_count }} recorded</p>
+        <h1>All customer tickets</h1>
+        <p class="lede">The complete support queue, newest first.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'tickets:create' %}">Create ticket</a>
+</section>
+
+{% if tickets %}
+<div class="table-frame ticket-edge">
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Ticket</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Tier</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td><a class="ticket-title" href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a></td>
+                    <td>{{ ticket.customer_name }}</td>
+                    <td><span class="tier-label">{{ ticket.get_customer_tier_display }}</span></td>
+                    <td><span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                    <td><span class="status status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                    <td class="date-cell">{{ ticket.created_at|date:"M j, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state ticket-edge">
+    <p class="eyebrow">The queue is clear</p>
+    <h2>No tickets have been recorded.</h2>
+    <p>Create the first ticket to start the support ledger.</p>
+    <a class="button button-primary" href="{% url 'tickets:create' %}">Create first ticket</a>
+</div>
+{% endif %}
+{% endblock %}

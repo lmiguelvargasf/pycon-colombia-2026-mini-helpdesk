@@ -1,0 +1,85 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}Queue desk · Mini Helpdesk{% endblock %}
+
+{% block content %}
+<section class="page-heading dashboard-heading">
+    <div>
+        <p class="eyebrow">Queue desk / Live ledger</p>
+        <h1>Keep every customer issue moving.</h1>
+        <p class="lede">A quick read on workload, urgency, and the tickets that need the team’s attention next.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'tickets:create' %}">Create ticket</a>
+</section>
+
+<section class="ledger-summary" aria-label="Ticket summary">
+    <div class="summary-item">
+        <span class="summary-label">All recorded</span>
+        <strong>{{ summary.total }}</strong>
+        <span class="summary-note">Total tickets</span>
+    </div>
+    <div class="summary-item summary-open">
+        <span class="summary-label">In the queue</span>
+        <strong>{{ summary.open }}</strong>
+        <span class="summary-note">Open tickets</span>
+    </div>
+    <div class="summary-item summary-urgent">
+        <span class="summary-label">Needs attention</span>
+        <strong>{{ summary.urgent }}</strong>
+        <span class="summary-note">Urgent tickets</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">Filed away</span>
+        <strong>{{ summary.closed }}</strong>
+        <span class="summary-note">Closed tickets</span>
+    </div>
+</section>
+
+<section class="queue-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Latest movement</p>
+            <h2>Recent tickets</h2>
+        </div>
+        <a class="text-link" href="{% url 'tickets:list' %}">View full ledger <span aria-hidden="true">→</span></a>
+    </div>
+
+    {% if recent_tickets %}
+    <div class="table-frame ticket-edge">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Ticket</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Tier</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in recent_tickets %}
+                    <tr>
+                        <td><a class="ticket-title" href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a></td>
+                        <td>{{ ticket.customer_name }}</td>
+                        <td><span class="tier-label">{{ ticket.get_customer_tier_display }}</span></td>
+                        <td><span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                        <td><span class="status status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                        <td class="date-cell">{{ ticket.created_at|date:"M j, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state ticket-edge">
+        <p class="eyebrow">The queue is clear</p>
+        <h2>No tickets have been recorded.</h2>
+        <p>Create the first ticket to start the support ledger.</p>
+        <a class="button button-primary" href="{% url 'tickets:create' %}">Create first ticket</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

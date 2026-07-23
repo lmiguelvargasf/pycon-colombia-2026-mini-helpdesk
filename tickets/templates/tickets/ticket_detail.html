@@ -1,0 +1,68 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}{{ ticket.title }} · Mini Helpdesk{% endblock %}
+
+{% block content %}
+<div class="detail-toolbar">
+    <a class="back-link" href="{% url 'tickets:list' %}"><span aria-hidden="true">←</span> Back to all tickets</a>
+</div>
+
+<article class="ticket-record ticket-edge">
+    <header class="record-header">
+        <div>
+            <p class="eyebrow">Ticket MH-{{ ticket.pk|stringformat:"04d" }}</p>
+            <h1>{{ ticket.title }}</h1>
+            <p class="record-customer">{{ ticket.customer_name }} · {{ ticket.get_customer_tier_display }} customer</p>
+        </div>
+        <div class="record-stamps">
+            <span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+            <span class="status status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+        </div>
+    </header>
+
+    <div class="record-body">
+        <section class="description-block">
+            <p class="eyebrow">Customer report</p>
+            <p>{{ ticket.description|linebreaksbr }}</p>
+        </section>
+        <dl class="record-meta">
+            <div>
+                <dt>Assigned to</dt>
+                <dd>{{ assignee_display }}</dd>
+            </div>
+            <div>
+                <dt>Created</dt>
+                <dd>{{ ticket.created_at|date:"M j, Y · g:i A" }}</dd>
+            </div>
+            <div>
+                <dt>Tags</dt>
+                <dd>{% if ticket.tags %}{{ ticket.tags }}{% else %}None recorded{% endif %}</dd>
+            </div>
+            {% if resolution_hours %}
+            <div>
+                <dt>Resolution time</dt>
+                <dd>{{ resolution_hours }} hours</dd>
+            </div>
+            {% endif %}
+        </dl>
+    </div>
+
+    <footer class="record-actions">
+        <form method="post" action="{% url 'tickets:recalculate' ticket.pk %}">
+            {% csrf_token %}
+            <button class="button button-secondary" type="submit">Recalculate priority</button>
+        </form>
+        {% if ticket.status == "open" %}
+        <form method="post" action="{% url 'tickets:close' ticket.pk %}">
+            {% csrf_token %}
+            <button class="button button-dark" type="submit">Close ticket</button>
+        </form>
+        {% else %}
+        <form method="post" action="{% url 'tickets:reopen' ticket.pk %}">
+            {% csrf_token %}
+            <button class="button button-primary" type="submit">Reopen ticket</button>
+        </form>
+        {% endif %}
+    </footer>
+</article>
+{% endblock %}
