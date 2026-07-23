@@ -1,66 +1,101 @@
 {% extends "tickets/base.html" %}
+{% load ticket_extras %}
 
-{% block title %}{{ ticket.title }} · Mini Helpdesk{% endblock %}
+{% block title %}{{ ticket.title }} · Beacon{% endblock %}
 
 {% block content %}
-<div class="detail-toolbar">
-    <a class="back-link" href="{% url 'tickets:list' %}"><span aria-hidden="true">←</span> Back to all tickets</a>
+<div class="detail-toolbar rise-1">
+    <a class="back-link" href="{% url 'tickets:list' %}">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        All tickets
+    </a>
 </div>
 
-<article class="ticket-record ticket-edge">
-    <header class="record-header">
-        <div>
-            <p class="eyebrow">Ticket MH-{{ ticket.pk|stringformat:"04d" }}</p>
-            <h1>{{ ticket.title }}</h1>
-            <p class="record-customer">{{ ticket.customer_name }} · {{ ticket.get_customer_tier_display }} customer</p>
+<article class="record rise-2">
+    <header class="record-head">
+        <div class="record-id-row">
+            <span class="record-id">BCN-{{ ticket.pk|stringformat:"04d" }}</span>
+            <span class="record-age">opened {{ ticket.created_at|age }} ago</span>
         </div>
-        <div class="record-stamps">
-            <span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
-            <span class="status status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+        <div class="record-title-row">
+            <h1 class="record-title">{{ ticket.title }}</h1>
+            <div class="record-stamps">
+                {% include "tickets/_signal.html" with level=ticket.priority text=ticket.get_priority_display size="lg" %}
+                <span class="chip chip-{{ ticket.status }} chip-lg"><span class="chip-dot" aria-hidden="true"></span>{{ ticket.get_status_display }}</span>
+            </div>
         </div>
+        <p class="record-customer">
+            {{ ticket.customer_name }}
+            <span class="tier tier-{{ ticket.customer_tier }}">{{ ticket.get_customer_tier_display }}</span>
+        </p>
     </header>
 
-    <div class="record-body">
-        <section class="description-block">
-            <p class="eyebrow">Customer report</p>
-            <p>{{ ticket.description|linebreaksbr }}</p>
+    <div class="record-grid">
+        <section class="record-report">
+            <h2 class="minihead">Customer report</h2>
+            <p class="report-body">{{ ticket.description|linebreaksbr }}</p>
         </section>
-        <dl class="record-meta">
-            <div>
-                <dt>Assigned to</dt>
-                <dd>{{ assignee_display }}</dd>
-            </div>
-            <div>
-                <dt>Created</dt>
-                <dd>{{ ticket.created_at|date:"M j, Y · g:i A" }}</dd>
-            </div>
-            <div>
-                <dt>Tags</dt>
-                <dd>{% if ticket.tags %}{{ ticket.tags }}{% else %}None recorded{% endif %}</dd>
-            </div>
-            {% if resolution_hours %}
-            <div>
-                <dt>Resolution time</dt>
-                <dd>{{ resolution_hours }} hours</dd>
-            </div>
-            {% endif %}
-        </dl>
+
+        <aside class="record-meta">
+            <h2 class="minihead">Details</h2>
+            <dl class="meta-list">
+                <div class="meta-row">
+                    <dt>Assigned to</dt>
+                    <dd>
+                        {% if ticket.assignee %}
+                        <span class="assignee"><span class="avatar" aria-hidden="true">{{ assignee_display|slice:":1" }}</span>{{ assignee_display }}</span>
+                        {% else %}
+                        <span class="meta-muted">Unassigned</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div class="meta-row">
+                    <dt>Created</dt>
+                    <dd>{{ ticket.created_at|date:"M j, Y · g:i A" }}</dd>
+                </div>
+                {% if resolution_hours %}
+                <div class="meta-row">
+                    <dt>Resolution time</dt>
+                    <dd>{{ resolution_hours }} hours</dd>
+                </div>
+                {% endif %}
+                <div class="meta-row">
+                    <dt>Tags</dt>
+                    <dd>
+                        {% if ticket.tag_list %}
+                        <span class="tag-row">{% for tag in ticket.tag_list %}<span class="tag">{{ tag }}</span>{% endfor %}</span>
+                        {% else %}
+                        <span class="meta-muted">None recorded</span>
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+        </aside>
     </div>
 
     <footer class="record-actions">
         <form method="post" action="{% url 'tickets:recalculate' ticket.pk %}">
             {% csrf_token %}
-            <button class="button button-secondary" type="submit">Recalculate priority</button>
+            <button class="btn btn-ghost" type="submit">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+                Recalculate priority
+            </button>
         </form>
         {% if ticket.status == "open" %}
         <form method="post" action="{% url 'tickets:close' ticket.pk %}">
             {% csrf_token %}
-            <button class="button button-dark" type="submit">Close ticket</button>
+            <button class="btn btn-dark" type="submit">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                Close ticket
+            </button>
         </form>
         {% else %}
         <form method="post" action="{% url 'tickets:reopen' ticket.pk %}">
             {% csrf_token %}
-            <button class="button button-primary" type="submit">Reopen ticket</button>
+            <button class="btn btn-beam" type="submit">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36M3 3v6h6"/></svg>
+                Reopen ticket
+            </button>
         </form>
         {% endif %}
     </footer>

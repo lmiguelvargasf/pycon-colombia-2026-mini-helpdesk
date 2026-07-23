@@ -1,19 +1,19 @@
 {% extends "tickets/base.html" %}
+{% load ticket_extras %}
 
-{% block title %}All tickets · Mini Helpdesk{% endblock %}
+{% block title %}All tickets · Beacon{% endblock %}
 
 {% block content %}
-<section class="page-heading">
+<header class="page-head rise-1">
     <div>
-        <p class="eyebrow">Ticket ledger / {{ ticket_count }} recorded</p>
-        <h1>All customer tickets</h1>
-        <p class="lede">The complete support queue, newest first.</p>
+        <p class="eyebrow">Ticket queue · {{ ticket_count }} recorded</p>
+        <h1 class="page-title">All customer tickets</h1>
+        <p class="lede">The complete queue, newest first. Open a ticket to act on it.</p>
     </div>
-    <a class="button button-primary" href="{% url 'tickets:create' %}">Create ticket</a>
-</section>
+</header>
 
 {% if tickets %}
-<div class="table-frame ticket-edge">
+<div class="table-card rise-2">
     <div class="table-scroll">
         <table>
             <thead>
@@ -23,18 +23,21 @@
                     <th scope="col">Tier</th>
                     <th scope="col">Priority</th>
                     <th scope="col">Status</th>
-                    <th scope="col">Created</th>
+                    <th scope="col" class="cell-right">Age</th>
                 </tr>
             </thead>
             <tbody>
                 {% for ticket in tickets %}
-                <tr>
-                    <td><a class="ticket-title" href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a></td>
-                    <td>{{ ticket.customer_name }}</td>
-                    <td><span class="tier-label">{{ ticket.get_customer_tier_display }}</span></td>
-                    <td><span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
-                    <td><span class="status status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
-                    <td class="date-cell">{{ ticket.created_at|date:"M j, Y" }}</td>
+                <tr class="prio-{{ ticket.priority }}">
+                    <td class="cell-title">
+                        <a class="row-link" href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a>
+                        <span class="cell-id">BCN-{{ ticket.pk|stringformat:"04d" }}</span>
+                    </td>
+                    <td class="cell-customer">{{ ticket.customer_name }}</td>
+                    <td><span class="tier tier-{{ ticket.customer_tier }}">{{ ticket.get_customer_tier_display }}</span></td>
+                    <td>{% include "tickets/_signal.html" with level=ticket.priority text=ticket.get_priority_display %}</td>
+                    <td><span class="chip chip-{{ ticket.status }}"><span class="chip-dot" aria-hidden="true"></span>{{ ticket.get_status_display }}</span></td>
+                    <td class="cell-time cell-right" title="{{ ticket.created_at|date:'M j, Y · g:i A' }}">{{ ticket.created_at|age }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -42,11 +45,18 @@
     </div>
 </div>
 {% else %}
-<div class="empty-state ticket-edge">
-    <p class="eyebrow">The queue is clear</p>
-    <h2>No tickets have been recorded.</h2>
-    <p>Create the first ticket to start the support ledger.</p>
-    <a class="button button-primary" href="{% url 'tickets:create' %}">Create first ticket</a>
+<div class="empty rise-2">
+    <svg class="empty-mark" viewBox="0 0 32 32" width="88" height="88" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M17.97 21.61 A7 7 0 0 0 10.39 14.03"/>
+            <path d="M21.96 21.96 A11 11 0 0 0 10.04 10.04" opacity=".6"/>
+            <path d="M25.94 22.31 A15 15 0 0 0 9.69 6.06" opacity=".3"/>
+        </g>
+        <circle cx="11" cy="21" r="2.6" fill="currentColor"/>
+    </svg>
+    <h2 class="empty-title">The queue is clear.</h2>
+    <p class="empty-copy">No tickets recorded yet — create the first one and the desk lights up.</p>
+    <a class="btn btn-beam" href="{% url 'tickets:create' %}">Create first ticket</a>
 </div>
 {% endif %}
 {% endblock %}
