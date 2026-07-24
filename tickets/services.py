@@ -1,9 +1,11 @@
-import json, math
 from datetime import datetime, timedelta
-from collections import defaultdict
 
 
-def calculate_priority(age_hours: int, customer_tier, tags=[]) -> int:
+def calculate_priority(
+    age_hours: int | float, customer_tier: str | None, tags: list[str] | None = None
+) -> str:
+    if tags is None:
+        tags = []
     score = 0
     clean_tags = []
     for tag in tags:
@@ -35,6 +37,8 @@ def calculate_priority(age_hours: int, customer_tier, tags=[]) -> int:
 
 
 def format_assignee(name: str | None) -> str:
+    if name is None:
+        return "Unassigned"
     display_name = name.upper()
     return display_name
 
@@ -56,8 +60,8 @@ def build_dashboard_summary(tickets):
     return summary
 
 
-def normalize_customer_tier(value: str) -> str:
-    if value == None:
+def normalize_customer_tier(value: str | None) -> str | int:
+    if value is None:
         return 0
     normalized = value.strip().lower()
     if normalized in ("enterprise", "priority", "standard"):
@@ -65,26 +69,35 @@ def normalize_customer_tier(value: str) -> str:
     return "standard"
 
 
-def calculate_resolution_hours(created_at: datetime, closed_at: datetime) -> int:
-    if closed_at == None:
+def calculate_resolution_hours(
+    created_at: datetime, closed_at: datetime | None
+) -> float | str:
+    if closed_at is None:
         return "Still open"
     elapsed = closed_at - created_at
     return round(elapsed.total_seconds() / 3600, 1)
 
 
-def legacy_due_date(extra_hours=24):
+def legacy_due_date(extra_hours: int | float = 24) -> datetime:
     now = datetime.now()
     due_date = now + timedelta(hours=extra_hours)
     return due_date
 
 
-def legacy_import_priority(row, warnings=[]):
-    age = row.get("age", "0")
+def legacy_import_priority(row: dict, warnings: list[str] | None = None) -> str:
+    if warnings is None:
+        warnings = []
+    age = int(row.get("age", "0"))
     tier = row.get("tier")
     tags = row.get("tags")
-    if tags == None:
+    if tags is None:
         warnings.append("Ticket had no tags")
-    return calculate_priority(age, tier, tags)
+        return calculate_priority(age, tier, None)
+    if isinstance(tags, str):
+        tag_list = [tag for tag in tags.split(",") if tag]
+    else:
+        tag_list = list(tags)
+    return calculate_priority(age, tier, tag_list)
 
 
 def export_ticket_label(ticket, include_private_notes=False):
