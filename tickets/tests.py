@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import Ticket
+from .services import format_assignee
 
 
 class TicketViewsTests(TestCase):
@@ -54,3 +55,20 @@ class TicketViewsTests(TestCase):
         ticket.refresh_from_db()
         self.assertRedirects(response, reverse("tickets:detail", args=[ticket.pk]))
         self.assertEqual(ticket.priority, "urgent")
+
+    def test_missing_assignee_is_handled_safely(self):
+        ticket = Ticket.objects.create(
+            title="Unassigned printer jam",
+            description="Lobby printer is jammed.",
+            customer_name="Aperture Legal",
+            customer_tier="standard",
+            priority="medium",
+            status="open",
+            tags="hardware",
+            assignee=None,
+        )
+        response = self.client.get(reverse("tickets:detail", args=[ticket.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["assignee_display"], "Unassigned")
+        self.assertContains(response, "Unassigned")
+        self.assertEqual(format_assignee(None), "Unassigned")

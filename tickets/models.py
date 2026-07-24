@@ -1,6 +1,4 @@
-from datetime import datetime
 from django.db import models
-from django.core.exceptions import ValidationError
 
 
 class Ticket(models.Model):
@@ -28,6 +26,8 @@ class Ticket(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     closed_at = models.DateTimeField(blank=True, null=True)
 
+    objects = models.Manager()
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -40,7 +40,7 @@ class Ticket(models.Model):
         result = self.status == "open"
         return result
 
-    def tag_list(self):
-        values = self.tags.split(",")
+    def tag_list(self) -> list[str]:
+        values = str(self.tags).split(",")
         cleaned = [value.strip() for value in values if value.strip()]
         return cleaned
