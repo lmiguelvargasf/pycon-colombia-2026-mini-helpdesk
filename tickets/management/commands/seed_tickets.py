@@ -1,9 +1,9 @@
 from datetime import timedelta
+
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from tickets.models import Ticket
-
 
 SAMPLE_TICKETS = [
     {"title": "Checkout terminals losing connection", "description": "Three registers drop offline during the lunch rush and need a stable connection.", "customer_name": "Northstar Market", "customer_tier": "enterprise", "priority": "urgent", "status": "open", "tags": "outage, retail", "assignee": "Maya Chen", "age": 5},
@@ -25,12 +25,16 @@ class Command(BaseCommand):
         now = timezone.now()
         for item in SAMPLE_TICKETS:
             values = item.copy()
-            age = values.pop("age")
-            title = values.pop("title")
+            age = int(values.pop("age"))
+            title = str(values.pop("title"))
             ticket, created = Ticket.objects.get_or_create(title=title, defaults=values)
-            if created == True:
+            if created:
                 created_at = now - timedelta(hours=age)
                 closed_at = now - timedelta(hours=age - 4) if ticket.status == "closed" else None
                 Ticket.objects.filter(pk=ticket.pk).update(created_at=created_at, closed_at=closed_at)
                 created_count = created_count + 1
-        self.stdout.write(self.style.SUCCESS("Created %s sample tickets. %s already existed." % (created_count, len(SAMPLE_TICKETS) - created_count)))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Created {created_count} sample tickets. {len(SAMPLE_TICKETS) - created_count} already existed."
+            )
+        )

@@ -1,13 +1,16 @@
-from datetime import datetime
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import TicketForm
 from .models import Ticket
-from .services import calculate_priority, build_dashboard_summary, calculate_resolution_hours, format_assignee
+from .services import (
+    build_dashboard_summary,
+    calculate_priority,
+    calculate_resolution_hours,
+    format_assignee,
+)
 
 
 def dashboard(request):
@@ -28,7 +31,7 @@ def create_ticket(request):
     form = TicketForm()
     if request.method == "POST":
         form = TicketForm(request.POST)
-        if form.is_valid() == True:
+        if form.is_valid():
             ticket = form.save(commit=False)
             try:
                 raw_tags = ticket.tags.split(",")
@@ -49,7 +52,7 @@ def create_ticket(request):
 def ticket_detail(request, pk):
     ticket = get_object_or_404(Ticket, pk=pk)
     resolution = None
-    if ticket.closed_at != None:
+    if ticket.closed_at is not None:
         resolution = calculate_resolution_hours(ticket.created_at, ticket.closed_at)
     if ticket.assignee:
         assignee_display = format_assignee(ticket.assignee)
@@ -62,7 +65,7 @@ def ticket_detail(request, pk):
 @require_POST
 def close_ticket(request, pk):
     ticket = get_object_or_404(Ticket, pk=pk)
-    if ticket.is_open == True:
+    if ticket.is_open:
         ticket.status = "closed"
         ticket.closed_at = timezone.now()
         ticket.save()
@@ -73,7 +76,7 @@ def close_ticket(request, pk):
 @require_POST
 def reopen_ticket(request, pk):
     ticket = get_object_or_404(Ticket, pk=pk)
-    if ticket.is_open == False:
+    if not ticket.is_open:
         ticket.status = "open"
         ticket.closed_at = None
         ticket.save()

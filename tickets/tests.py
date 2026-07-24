@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import Ticket
+from .services import format_assignee
 
 
 class TicketViewsTests(TestCase):
@@ -36,6 +37,13 @@ class TicketViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Scanner 4 cannot connect.")
         self.assertContains(response, "MAYA CHEN")
+
+    def test_missing_assignee_is_handled_safely(self):
+        self.assertEqual(format_assignee(None), "Unassigned")
+        response = self.client.get(reverse("tickets:detail", args=[self.closed_ticket.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["assignee_display"], "Unassigned")
+        self.assertContains(response, "Unassigned")
 
     def test_close_and_reopen_ticket(self):
         close_response = self.client.post(reverse("tickets:close", args=[self.open_ticket.pk]))
